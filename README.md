@@ -1,16 +1,54 @@
 # Störungsmelder
 
-Android-App (Kotlin, Jetpack Compose) zum Melden von Störungen. Die App schlägt per Gemini eine Priorität vor; ein kleiner Python-Server speichert die Meldungen.
+Android-App (Kotlin, Jetpack Compose) zum Melden von Störungen. Ein eigenes Backend (FastAPI)
+prüft die Anmeldung, lässt ein lokales Sprachmodell (Ollama) eine Priorität vorschlagen, validiert
+die Antwort und speichert die Meldung in Cloud Firestore (`europe-west3`). Jede Person sieht nur
+ihre eigenen Meldungen. Der Stand des ursprünglichen Vibe-Coding-Prototyps ist der Tag `prototyp`.
 
-## Starten
+## Einrichtung
 
-1. `.env.example` nach `.env` kopieren und `GEMINI_API_KEY` eintragen.
-2. Server:
-   ```bash
-   cd server
-   python3 -m venv .venv && . .venv/bin/activate
-   pip install -r requirements.txt
-   python server.py
-   ```
-   Läuft auf Port 8000 (`curl http://localhost:8000/meldungen`).
-3. App: Ordner `android/` in Android Studio öffnen und auf dem Emulator starten.
+### 1. Firebase (Spark-Tarif, ohne Kreditkarte)
+
+1. In der [Firebase-Konsole](https://console.firebase.google.com) ein Projekt anlegen.
+2. **Firestore Database** erstellen, Standort `europe-west3 (Frankfurt)`, Produktionsmodus.
+   Unter *Regeln* den Inhalt von `firestore.rules` einfügen und veröffentlichen.
+3. **Authentication** aktivieren, Anbieter **E-Mail/Passwort** einschalten.
+4. Android-App mit dem Paketnamen `de.hs.stoerungsmelder` hinzufügen und `google-services.json`
+   nach `android/app/` legen (wird nicht eingecheckt).
+5. *Projekteinstellungen → Dienstkonten → Neuen privaten Schlüssel generieren*. Die JSON-Datei
+   außerhalb des Repositorys ablegen und den Pfad in `.env` bei `FIREBASE_DIENSTKONTO` eintragen.
+
+### 2. Sprachmodell
+
+```bash
+ollama pull qwen2.5:7b
+```
+
+### 3. Backend
+
+```bash
+cp .env.example .env        # Werte anpassen
+cd server
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest -q
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+### 4. App
+
+Ordner `android/` in Android Studio öffnen und im Emulator starten. Der Emulator erreicht das
+Backend unter `10.0.2.2:8000`. Unverschlüsseltes HTTP ist nur im Debug-Build und nur für diese
+Adresse erlaubt.
+
+## Schnittstelle
+
+| Methode | Pfad | Beschreibung |
+|---|---|---|
+| `POST` | `/meldungen` | Meldung anlegen, Body `{"beschreibung": "..."}`, Header `Authorization: Bearer <ID-Token>` |
+| `GET` | `/meldungen` | Eigene Meldungen (höchstens 50) |
+| `GET` | `/health` | Lebenszeichen |
+
+Die Priorität ist `hoch`, `mittel`, `niedrig` oder `unbewertet`, wenn das Modell nicht oder
+ungültig geantwortet hat (`ki_status`: `ok`, `ungueltig`, `zeitueberschreitung`,
+`nicht_erreichbar`).
