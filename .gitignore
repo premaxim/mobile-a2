@@ -21,3 +21,8 @@ venv/
 server/meldungen.json
 
 .DS_Store
+
+# Firebase
+google-services.json
+*dienstkonto*.json
+*-firebase-adminsdk-*.json
