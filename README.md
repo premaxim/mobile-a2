@@ -37,9 +37,12 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 ### 4. App
 
-Ordner `android/` in Android Studio öffnen und im Emulator starten. Der Emulator erreicht das
-Backend unter `10.0.2.2:8000`. Unverschlüsseltes HTTP ist nur im Debug-Build und nur für diese
-Adresse erlaubt.
+Ordner `android/` in Android Studio öffnen und starten. Unverschlüsseltes HTTP ist nur im
+Debug-Build erlaubt, Release-Builds verlangen HTTPS.
+
+- **Emulator:** `SERVER_URL=http://10.0.2.2:8000`, Backend mit `--host 127.0.0.1` starten.
+- **Echtes Gerät im selben WLAN:** `SERVER_URL=http://<IP des Rechners>:8000`, Backend mit
+  `--host 0.0.0.0` starten. Nach einer Änderung der `.env` die App neu bauen.
 
 ## Schnittstelle
 

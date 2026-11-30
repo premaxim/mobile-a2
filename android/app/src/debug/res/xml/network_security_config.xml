@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Debug: Klartext nur zum lokalen Backend über den Emulator-Loopback -->
+<!-- Debug: Klartext für das lokale Backend (Emulator 10.0.2.2 oder Rechner im WLAN).
+     Release-Builds nutzen die Konfiguration aus src/main und erlauben nur HTTPS. -->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false" />
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">10.0.2.2</domain>
-    </domain-config>
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>
