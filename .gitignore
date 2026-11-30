@@ -1,0 +1,23 @@
+# Geheimnisse
+.env
+
+# Android / Gradle
+*.iml
+.gradle/
+local.properties
+.idea/
+.kotlin/
+build/
+captures/
+.externalNativeBuild
+.cxx
+
+# Python
+__pycache__/
+.venv/
+venv/
+
+# Laufzeitdaten des Servers
+server/meldungen.json
+
+.DS_Store
